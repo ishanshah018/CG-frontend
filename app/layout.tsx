@@ -4,7 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { Alegreya_Sans, Inter, Source_Sans_3 } from "next/font/google"
 import { Toaster } from "sonner"
-import { certificateFonts } from "./fonts"
+import { CERTIFICATE_GOOGLE_FONTS_HREF } from "./fonts"
 
 const alegreyaSans = Alegreya_Sans({
   subsets: ["latin"],
@@ -31,8 +31,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={CERTIFICATE_GOOGLE_FONTS_HREF} />
+      </head>
       <body
-        className={`${inter.className} ${alegreyaSans.variable} ${sourceSansPro.variable} ${sourceSansPro.className} ${certificateFonts} antialiased`}
+        className={`${inter.className} ${alegreyaSans.variable} ${sourceSansPro.variable} ${sourceSansPro.className} antialiased`}
       >
         {children}
         <Toaster position="top-center" />

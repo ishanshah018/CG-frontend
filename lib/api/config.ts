@@ -3,8 +3,9 @@
  * Centralized configuration for API endpoints and settings
  */
 
+// Production default. For local dev set NEXT_PUBLIC_API_BASE_URL=http://localhost:4000 in .env.local
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.ishans.qzz.io";
 
 export const API_CONFIG = {
   BASE_URL: API_BASE_URL,

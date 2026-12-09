@@ -15,7 +15,6 @@ import {
   Cormorant_Garamond,
   Allura,
   Pinyon_Script,
-  Source_Sans_3,
 } from "next/font/google"
 
 // Decorative/Script fonts for names and signatures
@@ -82,15 +81,11 @@ export const lato = Lato({
   display: "swap",
 })
 
-export const sourceSans3 = Source_Sans_3({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-  display: "swap",
-})
-
 /**
  * Combine all certificate font classes for global loading
- * Apply this to the <body> tag to ensure all fonts are available
+ * Apply this to the <body> tag to ensure all fonts are available.
+ * Note: Source Sans 3 is loaded once in app/layout.tsx (do not duplicate here —
+ * Turbopack fails with "next/font/google queries have exactly one entry").
  */
 export const certificateFonts = [
   greatVibes.className,
@@ -103,5 +98,4 @@ export const certificateFonts = [
   openSans.className,
   roboto.className,
   lato.className,
-  sourceSans3.className,
 ].join(" ")

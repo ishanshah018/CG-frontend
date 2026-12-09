@@ -15,7 +15,8 @@ const alegreyaSans = Alegreya_Sans({
 const sourceSansPro = Source_Sans_3({
   subsets: ["latin"],
   variable: "--font-sidebar",
-  weight: ["400", "600", "700"],
+  weight: ["300", "400", "600", "700"],
+  display: "swap",
 })
 
 const inter = Inter({
@@ -30,7 +31,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} ${alegreyaSans.variable} ${sourceSansPro.variable} ${certificateFonts} antialiased`}>
+      <body
+        className={`${inter.className} ${alegreyaSans.variable} ${sourceSansPro.variable} ${sourceSansPro.className} ${certificateFonts} antialiased`}
+      >
         {children}
         <Toaster position="top-center" />
         <Analytics />

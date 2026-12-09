@@ -3,8 +3,11 @@
  * Centralized configuration for API endpoints and settings
  */
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
+
 export const API_CONFIG = {
-  BASE_URL: "https://api.ishans.qzz.io",
+  BASE_URL: API_BASE_URL,
   ENDPOINTS: {
     AUTH: {
       LOGIN: "/api/auth/login",
@@ -23,10 +26,10 @@ export const API_CONFIG = {
         SAVE: "/api/certificates/mapping/save",
         GET: "/api/certificates/mapping",
       },
-      GENERATE: "http://localhost:4000/api/certificates/generate",
+      GENERATE: "/api/certificates/generate",
       ISSUED: "/api/certificates/issued",
       VIEW: "/api/certificates",
-      RESEND_EMAIL: "http://localhost:4000/api/certificates",
+      RESEND_EMAIL: "/api/certificates",
       DASHBOARD: {
         USAGE: "/api/certificates/dashboard/usage",
       },

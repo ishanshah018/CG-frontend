@@ -7,6 +7,7 @@ import { getBaseCertificateTemplate, fetchCertificateAttributes, saveCertificate
 import { Monitor, User, BookOpen, Calendar, Video, UserCircle, Briefcase } from "lucide-react"
 import Loader from "@/components/loader"
 import { normalizeCertificateMappings } from "@/lib/certificate-utils"
+import { CERTIFICATE_DESIGN, getCertificateFontScale } from "@/lib/certificate-design"
 import { toast } from "sonner"
 
 // Types
@@ -939,8 +940,24 @@ function CustomMappingView({
     workshop: false,
   })
   const hasUnsavedChanges = dirtyMap[certificateType]
+  const [fontScale, setFontScale] = React.useState(1)
   
   const [isSaving, setIsSaving] = React.useState(false)
+
+  // Scale fonts to design canvas so preview matches backend PDF render
+  React.useEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+
+    const updateScale = () => {
+      setFontScale(getCertificateFontScale(el.clientWidth))
+    }
+
+    updateScale()
+    const ro = new ResizeObserver(updateScale)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [templateUrl, mappingDraft, certificateType, canvasRef])
 
   // Check if mapping has content on mount and enable save
   React.useEffect(() => {
@@ -1595,7 +1612,10 @@ function CustomMappingView({
           <h3 className="text-sm font-semibold mb-4 text-foreground">Live Preview</h3>
 
           {/* Always-mounted preview with skeleton overlay */}
-          <div className="relative w-full aspect-[1.414/1] bg-muted rounded-lg overflow-hidden">
+          <div
+            className="relative w-full bg-muted rounded-lg overflow-hidden"
+            style={{ aspectRatio: `${CERTIFICATE_DESIGN.aspectRatio}` }}
+          >
             
             {/* Skeleton overlay (visible on mount and certificateType switch) */}
             {/* Preview content */}
@@ -1646,7 +1666,7 @@ function CustomMappingView({
                 className="text-center font-bold whitespace-nowrap px-2 py-1 hover:bg-primary/10 rounded transition-colors select-none"
                 style={{
                   fontFamily: normalizedMapping.heading.style.fontFamily,
-                  fontSize: `${normalizedMapping.heading.style.fontSize}px`,
+                  fontSize: `${normalizedMapping.heading.style.fontSize * fontScale}px`,
                   color: normalizedMapping.heading.style.color,
                   fontWeight: normalizedMapping.heading.style.fontWeight || 700,
                   userSelect: "none",
@@ -1675,7 +1695,7 @@ function CustomMappingView({
                   className="text-center whitespace-nowrap px-2 py-1 hover:bg-primary/10 rounded transition-colors select-none"
                   style={{
                     fontFamily: normalizedMapping.heading.style.fontFamily,
-                    fontSize: `${normalizedMapping.attributes.heading2?.style.fontSize || 24}px`,
+                    fontSize: `${(normalizedMapping.attributes.heading2?.style.fontSize || 24) * fontScale}px`,
                     color: normalizedMapping.heading.style.color,
                     fontWeight: normalizedMapping.attributes.heading2?.style.fontWeight || 600,
                     userSelect: "none",
@@ -1702,7 +1722,7 @@ function CustomMappingView({
                 className="text-center px-2 py-1 hover:bg-primary/10 rounded transition-colors select-none"
                 style={{
                   fontFamily: normalizedMapping.descriptionTop.style.fontFamily,
-                  fontSize: `${normalizedMapping.descriptionTop.style.fontSize}px`,
+                  fontSize: `${normalizedMapping.descriptionTop.style.fontSize * fontScale}px`,
                   color: normalizedMapping.descriptionTop.style.color,
                   fontWeight: normalizedMapping.descriptionTop.style.fontWeight || 400,
                   userSelect: "none",
@@ -1743,7 +1763,7 @@ function CustomMappingView({
                     className="text-center font-semibold px-3 py-1 hover:bg-primary/10 rounded transition-colors whitespace-nowrap select-none"
                     style={{
                       fontFamily: attrStyle.fontFamily,
-                      fontSize: `${attrStyle.fontSize}px`,
+                      fontSize: `${attrStyle.fontSize * fontScale}px`,
                       color: attrStyle.color,
                       fontWeight: attrStyle.fontWeight || 500,
                       userSelect: "none",
@@ -1771,7 +1791,7 @@ function CustomMappingView({
                 className="text-center px-2 py-1 hover:bg-primary/10 rounded transition-colors select-none"
                 style={{
                   fontFamily: normalizedMapping.descriptionBody.style.fontFamily,
-                  fontSize: `${normalizedMapping.descriptionBody.style.fontSize}px`,
+                  fontSize: `${normalizedMapping.descriptionBody.style.fontSize * fontScale}px`,
                   color: normalizedMapping.descriptionBody.style.color,
                   fontWeight: normalizedMapping.descriptionBody.style.fontWeight || 400,
                   userSelect: "none",
@@ -1781,8 +1801,8 @@ function CustomMappingView({
                     .replace(/<br>/gi, '<br/>')
                     .replace(/\{([^}]+)\}/g, (match, attrName) => {
                       const value = MOCK_DATA[attrName] || match
-                      // Apply bold fontWeight (600) for better visibility in description
-                      return `<span style="font-weight: 600 !important; display: inline;">${value}</span>`
+                      const attrWeight = normalizedMapping.attributes[attrName]?.style?.fontWeight || 600
+                      return `<span style="font-weight: ${attrWeight} !important; display: inline;">${value}</span>`
                     })
                 }}
               />

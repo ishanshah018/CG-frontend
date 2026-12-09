@@ -71,19 +71,26 @@ interface GenerateCertificateProps {
   certificateType: CertificateType
 }
 
-// Format date to "Month Day, Year" format
+// Format date to "Month Day, Year" — same string preview and PDF must use
 const formatDateForDisplay = (dateString: string): string => {
   if (!dateString) return dateString
+  // Already human-readable (e.g. "December 8, 2026")
+  if (/[a-zA-Z]/.test(dateString) && !/^\d{4}-\d{2}-\d{2}/.test(dateString)) {
+    return dateString
+  }
   try {
-    const date = new Date(dateString)
+    // Parse YYYY-MM-DD as local calendar date to avoid UTC day-shift
+    const isoMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/)
+    const date = isoMatch
+      ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+      : new Date(dateString)
     if (isNaN(date.getTime())) return dateString
-    
-    const options: Intl.DateTimeFormatOptions = { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    }
-    return date.toLocaleDateString('en-US', options)
+
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
   } catch {
     return dateString
   }
@@ -216,16 +223,22 @@ export function GenerateCertificate({
         setIsGenerating(true)
       }
 
+      // Use the same display formatting as Live Preview (e.g. "December 8, 2026")
+      // so the generated PDF matches exactly what the user sees before generate.
+      const displayValues = formattedFormData
+
       // Extract student name from form data
       const studentNameKey = attributes.find(attr => attr.toLowerCase().includes('student_name') || attr.toLowerCase().includes('name'))
-      const studentName = studentNameKey ? formData[studentNameKey] : ""
+      const studentName = studentNameKey
+        ? (displayValues[studentNameKey] || formData[studentNameKey] || "")
+        : ""
 
-      // Build attributes object dynamically from form data
+      // Build attributes object dynamically from formatted display values
       const certificateAttributes: Record<string, string> = {}
       attributes.forEach((attr) => {
         // Skip student_name as it goes in the student object
         if (!attr.toLowerCase().includes('student_name') && attr.toLowerCase() !== 'name') {
-          certificateAttributes[attr] = formData[attr] || ""
+          certificateAttributes[attr] = displayValues[attr] || formData[attr] || ""
         }
       })
 

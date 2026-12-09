@@ -100,10 +100,34 @@ export function CertificateTable({ certificates, onRefresh }: CertificateTablePr
         throw new Error("Invalid certificate data");
       }
 
+      // Format date fields like Live Preview ("December 8, 2026") so PDF matches
+      const rawAttributes = cert.attributes ?? {}
+      const attributes: Record<string, string> = {}
+      Object.entries(rawAttributes).forEach(([key, value]) => {
+        const text = value == null ? "" : String(value)
+        if (key.toLowerCase().includes("date") && text) {
+          const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})/)
+          if (isoMatch) {
+            const date = new Date(
+              Number(isoMatch[1]),
+              Number(isoMatch[2]) - 1,
+              Number(isoMatch[3])
+            )
+            attributes[key] = date.toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })
+            return
+          }
+        }
+        attributes[key] = text
+      })
+
       const payload: GenerateCertificateRequest = {
         certificateType: cert.certificate_type,
         student: cert.student,
-        attributes: cert.attributes ?? {}, // Safe fallback to empty object
+        attributes,
       };
 
       await generateCertificate(payload);

@@ -557,7 +557,7 @@ export async function resendCertificateEmail(
   }
 
   const response = await fetch(
-    `${API_CONFIG.ENDPOINTS.CERTIFICATES.RESEND_EMAIL}/${certificateId}/resend-email`,
+    `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.CERTIFICATES.RESEND_EMAIL}/${certificateId}/resend-email`,
     {
       method: "POST",
       headers: {
@@ -642,7 +642,7 @@ export async function generateCertificate(
   }
 
   const response = await fetch(
-    API_CONFIG.ENDPOINTS.CERTIFICATES.GENERATE,
+    `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.CERTIFICATES.GENERATE}`,
     {
       method: "POST",
       headers: {
